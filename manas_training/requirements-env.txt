@@ -1,0 +1,13 @@
+# Runtime environment (recorded 2026-10-06)
+# Python 3.12.7 (Windows, bash shell)
+# torch 2.12.0+cpu  — NO CUDA (CPU-only training, spec §36 CPU-first)
+# System RAM ~7.7 GB — micro-batch 1 + gradient accumulation required
+# Disk free ~7.7 GB
+#
+# REQUIRED environment variable for every command in this project:
+#   USE_TF=NO
+# (An unrelated TensorFlow install compiled against NumPy 1.x is present;
+#  USE_TF=NO prevents transformers from importing it.)
+#
+# Example pilot run:
+#   USE_TF=NO python -m manas.train --config configs/manas_config.yaml --pilot

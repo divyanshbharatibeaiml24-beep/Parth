@@ -1,0 +1,28 @@
+{
+  "total_examples": 14,
+  "train_count": 9,
+  "val_count": 2,
+  "test_holdout_count": 3,
+  "curriculum_stages_represented": 15,
+  "languages": [
+    "Java",
+    "JavaScript",
+    "Python",
+    "Go"
+  ],
+  "classes": [
+    "SQL_INJECTION",
+    "COMMAND_INJECTION",
+    "CODE_INJECTION",
+    "NOSQL_INJECTION",
+    "PATH_TRAVERSAL",
+    "SSRF",
+    "IDOR_BOLA",
+    "BROKEN_AUTHENTICATION",
+    "INSECURE_DESERIALIZATION",
+    "BUSINESS_LOGIC_FLAW",
+    "CONFIGURATION_WEAKNESS"
+  ],
+  "hard_negatives_included": true,
+  "artifact_roles_included": true
+}

@@ -1,0 +1,159 @@
+# ============================================================
+# MANAS — Universal Software Security Reasoning Model
+# Master training configuration (KAVACH-TRINETRA X2 spec)
+# ============================================================
+
+run:
+  name: manas-v0.1
+  seed: 42
+  output_dir: .            # relative to manas_training/
+
+# ------------------------------------------------------------
+# Base model (spec §37: non-Chinese open-weight family,
+# configurable). Default fits ~12GB RAM CPU-only inference
+# and LoRA training on CPU.
+# ------------------------------------------------------------
+model:
+  base_model: "Qwen/Qwen2.5-Coder-1.5B-Instruct"   # configurable (§37)
+  candidate_models:                                 # selectable alternatives
+    - "Qwen/Qwen2.5-Coder-1.5B-Instruct"
+    - "meta-llama/Llama-3.2-1B-Instruct"
+    - "google/gemma-2-2b-it"
+    - "microsoft/Phi-3-mini-4k-instruct"
+  trust_remote_code: false
+  load_in_4bit: false          # CPU: keep fp16/bf16 weights; 4-bit needs CUDA+bitsandbytes
+  torch_dtype: "float32"       # CPU-safe; switch to bfloat16 on GPU
+  max_seq_len: 2048
+
+lora:                          # parameter-efficient fine-tuning (§36)
+  r: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules: ["q_proj", "k_proj", "v_proj", "o_proj"]
+  bias: "none"
+  task_type: "CAUSAL_LM"
+
+training:
+  # CPU-first constraints (§36): tiny micro-batch, gradient accumulation,
+  # no full-parameter training.
+  num_train_epochs: 2
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 16
+  per_device_eval_batch_size: 1
+  learning_rate: 1.0e-4
+  lr_scheduler_type: "cosine"
+  warmup_ratio: 0.03
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  gradient_checkpointing: true
+  eval_strategy: "steps"
+  eval_steps: 100
+  save_strategy: "steps"
+  save_steps: 100
+  save_total_limit: 2
+  logging_steps: 10
+  bf16: false                  # CPU
+  dataloader_num_workers: 0    # Windows/CPU-safe
+  report_to: []
+
+curriculum:                    # staged learning (§38)
+  enabled: true
+  stages:
+    - name: "stage-01-code-understanding"
+      tasks: ["TASK_A"]
+      fraction: 1.0
+    - name: "stage-02-source-sink-semantics"
+      tasks: ["TASK_D", "TASK_E"]
+      fraction: 1.0
+    - name: "stage-03-dataflow-reasoning"
+      tasks: ["TASK_F", "TASK_G", "TASK_H"]
+      fraction: 1.0
+    - name: "stage-04-controls"
+      tasks: ["TASK_G", "TASK_I"]
+      fraction: 1.0
+    - name: "stage-05-classification"
+      tasks: ["TASK_B", "TASK_C"]
+      fraction: 1.0
+    - name: "stage-06-false-positive-rejection"
+      tasks: ["TASK_P", "TASK_Q"]
+      fraction: 1.0
+    - name: "stage-07-authn-authz"
+      tasks: ["TASK_B", "TASK_C", "TASK_I"]
+      fraction: 1.0
+    - name: "stage-08-config-dependency"
+      tasks: ["TASK_B", "TASK_C"]
+      fraction: 1.0
+    - name: "stage-09-root-cause"
+      tasks: ["TASK_J"]
+      fraction: 1.0
+    - name: "stage-10-invariants"
+      tasks: ["TASK_K"]
+      fraction: 1.0
+    - name: "stage-11-patch-generation"
+      tasks: ["TASK_L", "TASK_M"]
+      fraction: 1.0
+    - name: "stage-12-regression-tests"
+      tasks: ["TASK_N"]
+      fraction: 1.0
+    - name: "stage-13-adversarial-tests"
+      tasks: ["TASK_O"]
+      fraction: 1.0
+    - name: "stage-14-patch-selection"
+      tasks: ["TASK_M"]
+      fraction: 1.0
+    - name: "stage-15-end-to-end"
+      tasks: ["TASK_B", "TASK_C", "TASK_J", "TASK_K", "TASK_L", "TASK_M",
+              "TASK_N", "TASK_O", "TASK_P", "TASK_Q"]
+      fraction: 1.0
+
+dataset:
+  train_val_test: [0.8, 0.1, 0.1]
+  balance:
+    vulnerable: 0.30
+    secure: 0.30
+    hard_negative: 0.15
+    false_positive_case: 0.15
+    inconclusive: 0.10
+  leakage:
+    # (§34) family/group keys must never straddle splits
+    group_key: "family_id"
+    forbid_exact_duplicates: true
+
+evaluation:                    # §41
+  metrics:
+    - precision
+    - recall
+    - f1
+    - false_positive_rate
+    - false_negative_rate
+    - calibration_ece
+    - root_cause_accuracy
+    - patch_applied_rate
+    - patch_security_regression_rate
+  error_taxonomy:              # §40
+    - FALSE_POSITIVE
+    - FALSE_NEGATIVE
+    - WRONG_CWE
+    - WRONG_SEVERITY
+    - WRONG_SOURCE
+    - WRONG_SINK
+    - WRONG_DATAFLOW
+    - WRONG_REACHABILITY
+    - WRONG_ROOT_CAUSE
+    - WEAK_PATCH
+    - OVERFIT_PATCH
+    - REGRESSION_PATCH
+    - NEW_VULNERABILITY_PATCH
+    - HALLUCINATED_EVIDENCE
+    - OVERCONFIDENT_DECISION
+
+benchmark_policy:              # §35, §54, §55
+  held_out_repos:
+    - name: "NodeGoat"         # evaluator-side only; never shown to MANAS at inference
+      path: "backend/backend/sandbox_repos/NodeGoat"
+    - name: "WebGoat"
+      path: "backend/backend/sandbox_repos/WebGoat"
+  forbidden_at_inference:
+    - benchmark_ids
+    - benchmark_filenames
+    - expected_answer_mappings

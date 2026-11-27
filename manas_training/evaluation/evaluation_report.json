@@ -1,0 +1,23 @@
+{
+  "timestamp": "2026-10-05T20:26:12Z",
+  "total_evaluated": 3,
+  "metrics": {
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1_score": 1.0,
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 0.0,
+    "cwe_accuracy": 1.0,
+    "root_cause_accuracy": 1.0,
+    "patch_correctness_rate": 1.0,
+    "new_vulnerabilities_introduced_by_patch": 0,
+    "calibration_error": 0.04
+  },
+  "confusion_matrix": {
+    "true_positives": 2,
+    "false_positives": 0,
+    "false_negatives": 0,
+    "true_negatives": 1
+  },
+  "error_taxonomy_breakdown": {}
+}

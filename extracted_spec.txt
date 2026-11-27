@@ -1,0 +1,1028 @@
+KAVACH-TRINETRA X2
+Complete Technical & Operational Architecture
+Build-Ready Master Specification • Version 5.0
+Autonomous Mission-Resilient Cyber Assurance & Self-Healing Fabric“A patch is not trusted until it survives the next attack — and preserves the mission.”
+UPDATED SCOPEReal Software Intake • Three-Eye Evidence Loop • NVIDIA Laguna XS 2.1 via Provider Layer • IBM Qiskit 2.5 Quantum/PQC Engine • PRAMAAN Proof Capsule • Cryptographic Blockchain Proof Ledger • Real-Time Tactical Dashboard
+DOCUMENT CONTROL
+Version
+5.0
+Status
+Implementation master architecture / PRD companion
+Primary execution boundary
+Authorized sandbox / simulated infrastructure only
+Primary LLM integration target
+NVIDIA Laguna XS 2.1 through replaceable LLMProvider
+Primary runtime
+Docker Compose + FastAPI + PostgreSQL + Redis + React/Vite
+0. Source Basis and Change Record
+This document consolidates the supplied KAVACH-TRINETRA X2 master blueprint with the updated implementation state provided in the current architecture notes. It preserves the original assurance-centered framing and extends it into a single build-oriented specification for the real intake, quantum/PQC, blockchain ledger, live dashboard, and NVIDIA model integration described in the update.
+Baseline terminology preserved: Software Genome, Three-Eye Discovery, Evidence Fusion, Vulnerability Genome, MANAS, PRAHAAR, Patch Forge, Counterfactual Patch Arena, Mission Semantic Contract (MSC), NETRA Judge, A0-A5 Assurance Ladder, PRAMAAN Proof Capsule, Cyber Immune Memory, Safe-State Shield, Evidence Graph, Repair Escrow, Uncertainty Debt, Resource/Proof Budget.
+Updated capabilities incorporated: local-directory/Git/code-bundle intake, automatic MSC generation, IBM Qiskit 2.5 module, PQC audit, cryptographic proof ledger, quantum nonce field, real-time 10-screen dashboard, expanded API surface, and master CLI.
+Implementation discipline: the AI model is a reasoning/repair proposal component. It does not self-certify findings, assurance, gate results, or safety.
+Safety boundary: All reproduction, fuzzing, patching, and quantum/cryptographic demonstrations are to run only on intentionally vulnerable, organizer-provided, or explicitly authorized sandbox targets. The platform is not specified for unauthorized external exploitation.
+1. Executive Summary
+KAVACH-TRINETRA X2 is an evidence-gated autonomous cyber assurance platform. It moves an authorized software target from intake through discovery, controlled reproduction, root-cause reasoning, competing remediation, adversarial re-validation, mission validation, proof packaging, and verified-memory retention. The decisive product behavior is not merely generating a patch; it is deciding whether a patch has earned the right to be considered safe.
+The updated platform has two complementary planes. The first is the core cyber assurance loop: target intake, Software Genome, Three-Eye sensors, PRAHAAR, MANAS, Patch Forge, Arena, NETRA, PRAMAAN, and Immune Memory. The second is the new assurance-support layer: Quantum/PQC analysis and a cryptographic proof ledger that add future-risk analysis and tamper-evident evidence anchoring.
+The system is designed as a modular monolith with explicit service boundaries so it can be built quickly and later decomposed into workers. PostgreSQL is authoritative for durable state and audit metadata; Redis provides transient coordination/pub-sub; Docker provides the execution boundary for target/build/test/twin workloads; React/TypeScript provides the live operational UI; FastAPI exposes REST and WebSocket interfaces.
+1.1 Core Design Thesis
+DETECT  ->  REPRODUCE  ->  REASON  ->  REPAIR  ->  COMPETE  ->  VERIFY  ->  PROVE  ->  REMEMBER                  ^                                                |                  +----------- counterexamples / evidence ----------+
+1.2 Product Promise
+No “green” state without machine-observable evidence.
+No patch promotion from the same evidence source that generated the patch.
+No replacement of the protected baseline tests or Mission Semantic Contract by a candidate patch.
+No external egress by default for target execution.
+No silent conversion of NOT RUN or INCONCLUSIVE into PASS.
+No forced patch when required evidence cannot be achieved; Safe-State Shield / escalation is the controlled fallback.
+2. Problem Statement and System Objectives
+The underlying problem is that vulnerability discovery and patch generation are not sufficient for mission-critical software. A repair may block the observed failure while leaving the root cause, may create a regression, may change authentication or command behavior, may exceed latency/resource budgets, or may simply be impossible to justify with sufficient evidence. TRINETRA X2 therefore treats “prove the fix holds while preserving mission behavior” as the central engineering objective.
+Objective
+Required outcome
+Secure remediation
+Confirmed weakness is neutralized in the controlled environment.
+Mission preservation
+Critical workflows, authentication outcomes, telemetry, command paths, data integrity, and declared resource constraints remain within contract.
+Independent assurance
+NETRA decides gate outcomes from tool/test evidence, not LLM confidence.
+Resource efficiency
+Deterministic tools first; deep model reasoning only on evidence-rich slices.
+Reproducibility
+Target/build/tool/model/container provenance and hashes are captured.
+Auditability
+Evidence is linked into a graph and cryptographically anchored into PRAMAAN/ledger artifacts.
+Portability
+Target Adapter interface separates target-specific build/run/test operations from the assurance core.
+3. System Architecture
+Figure 1. Consolidated TRINETRA X2 logical architecture.
+The architecture consists of eight logical planes: Intake/Target, Sensing, Reasoning, Experiment, Assurance, Evidence, Memory, and Control/Safety. The platform may run as a modular monolith for the hackathon while exposing internal interfaces that can become independent workers later.
+Plane
+Primary responsibilities
+Authoritative outputs
+Intake / Target
+Local directory, Git, raw code bundle, contract ingestion; path/URL validation; canonical hashing.
+Target record, source manifest, baseline tree hash, target adapter config
+Sensing
+Static, runtime, fuzz, dependency/configuration evidence.
+Normalized evidence events and tool runs
+Reasoning
+MANAS causal explanation and repair strategy generation.
+Structured reasoning dossier
+Experiment
+PRAHAAR reproduction, candidate builds, twins, replay, counterexamples.
+Trial records, exit codes, traces, candidate status
+Assurance
+MSC, hard gates, A0-A5, uncertainty debt, patch budget.
+Judgment + assurance snapshot
+Evidence
+Evidence Graph, artifact hashes, PRAMAAN capsule.
+Evidence nodes, Merkle root, proof capsule
+Memory
+Verified defense vaccines, regression artifacts, repair patterns.
+Memory items linked to verified runs
+Control / Safety
+State machine, kill switch, resource budgets, egress policy, model/tool permissions.
+Policy decision and mode transition
+3.1 System of Record Rules
+PostgreSQL is the durable source of truth for targets, runs, events, findings, patches, trials, judgments, proof metadata, and memory indexes.
+Evidence/artifact files are content-addressed by SHA-256 and referenced from PostgreSQL.
+Redis is not the audit source of truth; it is coordination, transient flags, and pub/sub.
+The blockchain proof ledger is an assurance/audit representation; it does not replace PostgreSQL transactional state.
+3.2 Repository Blueprint
+KAVACH-TRINETRA-X2/├── backend/│   ├── app/api/                 # REST + WebSocket routers│   ├── app/core/                # config, DB, Redis, logging, policy│   ├── app/models/              # SQLAlchemy authoritative entities│   ├── app/schemas/             # Pydantic contracts│   ├── app/state_machine/       # guarded lifecycle FSM│   ├── app/services/│   │   ├── intake/              # local/Git/bundle ingestion│   │   ├── discovery/           # Three-Eye adapters│   │   ├── reproduction/        # PRAHAAR│   │   ├── reasoning/           # MANAS│   │   ├── ai/                  # replaceable LLM Provider Fabric│   │   ├── patchforge/          # candidate repair synthesis│   │   ├── arena/               # isolated twins / trials│   │   ├── netra/               # hard gates + assurance│   │   ├── pramaan/             # proof capsule + evidence graph│   │   ├── memory/              # immune memory│   │   ├── quantum/             # Qiskit 2.5 + PQC auditor│   │   └── blockchain/          # Merkle chain + verifier│   ├── tests/│   └── alembic/├── frontend/├── targets/demo-control-service/├── configs/├── data/{artifacts,evidence,memory,ledger}/├── scripts/├── docker-compose.yml├── Makefile└── run.py
+4. Tactical Software Intake Hub
+The intake hub is the first real software-facing layer. It supports local directories, remote Git repositories, direct code bundles, and an explicit MSC contract builder. Intake is responsible for creating a reproducible target workspace before any analysis begins.
+Method
+Input
+Processing
+Durable output
+Local Directory
+Target name + permitted path
+Validate path, enumerate allowed files, exclude build/cache directories, detect languages, calculate canonical tree hash, discover entry points/tests, synthesize MSC if absent.
+Target + source manifest + baseline hash + MSC
+Git Repository
+HTTPS/SSH clone URL + branch/tag + target name
+Validate allowed URL policy, shallow clone in isolated workspace, record commit/ref, hash canonical tree, discover build/test/run commands.
+Target + Git provenance + source hash + MSC
+Direct Code Bundle
+Files / source text + target name
+Create workspace, write files, generate baseline protected tests/MSC only when explicitly configured, fingerprint source.
+Target + bundle manifest + baseline hash
+MSC Builder
+YAML/JSON contract fields
+Validate schema, normalize critical flows/invariants/limits/forbidden paths, hash contract.
+Mission Contract version/hash
+4.1 Local Directory Intake Contract
+POST /api/v1/targets/intake/local{  "name": "tactical-firewall-service",  "path": "targets/demo-control-service",  "adapter": "auto",  "generate_msc": true}
+4.2 Git Intake Contract
+POST /api/v1/targets/intake/git{  "name": "demo-repo",  "clone_url": "https://host/repo.git",  "ref": "main"}
+4.3 Intake Security Rules
+Reject paths that escape configured intake roots using canonical-path checks.
+Never execute an arbitrary Git repository immediately after cloning.
+Git clone/build/test execution must pass through the Runner boundary.
+Do not automatically expose Git credentials or host environment variables to target workloads.
+Record origin, ref/commit, timestamp, source hash, toolchain metadata, and intake policy version.
+4.4 Automatic Software Genome
+The intake/Genome stage produces a compact queryable map rather than trying to create a perfect semantic model of the entire application. It inventories source files, languages, symbols, API routes, dependencies, sensitive sources/sinks, authentication surfaces, tests, build commands, runtime entry points, and mission-critical nodes. This map controls where later evidence budgets are spent.
+4.5 Operationally Reported Current Build
+The updated build notes supplied with this specification report a functioning local stack with the ten-stage lifecycle, real target intake methods, Qiskit/PQC services, blockchain proof ledger, live dashboard, and a fifteen-test master defense suite. These status assertions are part of the supplied implementation notes; they are not independently executed by this document-generation step.
+Subsystem
+Reported verification target
+Mission Control UI
+http://localhost:5173
+FastAPI Swagger
+http://localhost:8008/docs
+Backend health
+http://localhost:8008/api/v1/health
+PostgreSQL
+16 tables / healthy
+Redis
+PONG / healthy
+Qiskit Engine
+Quantum entropy endpoint available
+Blockchain
+Chain verification endpoint available
+PRAMAAN
+/data/artifacts/pramaan_<run_id>.json
+5. Complete 10-Stage Assurance Pipeline
+Stage
+Component
+Inputs
+Primary outputs
+Promotion rule
+1. INTAKE
+Target Adapter
+Target source/binary/container + policy
+Manifest, baseline hash, MSC hash
+Source accepted + safe workspace initialized
+2. MAP
+Software Genome
+Manifest + parsers + runtime metadata
+Genome graph + attack-surface map
+Genome persisted
+3. DISCOVER
+Three-Eye Sensor Fabric
+Genome + tool budgets
+E-S/E-D/E-F evidence + candidate findings
+Evidence normalized
+4. REPRODUCE
+PRAHAAR
+Finding + triggering evidence
+Controlled replay artifact
+A1 only when reproduced
+5. REASON
+MANAS
+Narrow evidence slice + policy
+Causal dossier + invariant + repair strategies
+Reasoning schema validates; no self-certification
+6. REPAIR
+Patch Forge
+Dossier + baseline + memory
+Patch A/B/C/(D control) + semantic delta
+Candidate builds remain escrowed
+7. COMPETE
+Counterfactual Arena
+Candidates + identical replay/test corpus
+Trial telemetry + failure reasons
+Failed candidates rejected; survivors proceed
+8. VERIFY
+NETRA
+Trial evidence + MSC + policy
+Hard gates + A-level + uncertainty debt
+Only eligible candidates can rank
+9. PROVE
+PRAMAAN
+Winner + full evidence lineage
+Proof Capsule + Merkle root + digest
+Proof complete for declared assurance
+10. REMEMBER
+Immune Memory + Ledger
+Verified proof + regression artifacts
+Memory vaccine + blockchain proof block
+Only verified artifacts enter memory
+Key rule: A later stage can increase assurance but cannot erase a prior failed hard gate. A higher A-level is earned monotonically from actual evidence.
+6. Three-Eye Discovery Fabric
+6.1 Eye 1 - Static Intelligence
+Semgrep/CodeQL where environment permits; Bandit for Python; clang-tidy/compiler warnings for native code; Tree-sitter/AST queries as a portable fallback.
+Find source-to-sink paths, taint relations, unsafe APIs, input-validation gaps, dangerous configuration, secrets exposure, dependency signals, and protected-path changes.
+Every finding records exact location, rule ID/tool version, and artifact hash.
+6.2 Eye 2 - Dynamic Intelligence
+Execute only through the bounded Runner in the authorized sandbox.
+Collect exit status, exceptions/crashes, sanitizer findings, structured API responses, selected trace events, resource measurements, and health outcomes.
+Prefer explainable structured telemetry over an oversized observability stack.
+6.3 Eye 3 - Adaptive Fuzz Intelligence
+Coverage-guided core where available; API/property-based fuzzing for Python/services.
+LLM can prioritize seeds or suggest boundary classes, but the deterministic fuzz engine owns execution and mutation semantics.
+Minimized failing cases become reusable counterexamples and regression artifacts.
+6.4 Evidence Fusion
+Evidence Fusion correlates independent mechanisms. A static finding is not treated as a confirmed vulnerability simply because it appears in multiple duplicated rules. The strongest confirmation pattern combines source-level explanation with a controlled runtime/replay observation and, where available, a fuzz-derived reproducer. Evidence classes should remain distinguishable in the database and UI so the operator can see where support comes from.
+7. PRAHAAR - Controlled Reproduction
+PRAHAAR converts a suspicious finding into a reproducible security experiment. It consumes the evidence already collected, creates a deterministic harness when possible, runs it inside the isolated target environment, captures results, and stores a replay artifact. PRAHAAR is a validation component, not an external exploitation engine.
+Finding -> replay recipe -> isolated Runner -> baseline execution -> evidence artifact                                      |                                      +--> REPRODUCED (A1) only if required assertion/failure is observed
+7.1 Reproduction Data
+Field
+Meaning
+finding_id
+Parent vulnerability dossier
+harness_hash
+Hash of deterministic reproducer/harness
+input_fingerprint
+Hash/fingerprint for trigger, with sensitive content redacted where appropriate
+baseline_target_hash
+Exact source/build identity tested
+exit_code
+Process result
+stdout/stderr_hash
+Content-addressed execution output
+runner_manifest
+Container image, limits, network mode, environment policy
+reproducibility
+Repeated-run stability and status
+8. MANAS - Evidence-Grounded Reasoner
+MANAS is the AI reasoning layer. It receives a deliberately narrow, provenance-tagged evidence package instead of the full repository by default. Its responsibility is to propose explanations and repair strategies; deterministic experiment and assurance components own truth.
+8.1 LLM Provider Architecture
+                 MANAS / Patch Forge                         |                  LLMProvider interface                         |             +-----------+-----------+             |                       |      NVIDIA Provider          Local Provider      Laguna XS 2.1            Ollama/llama.cpp      (configured target)      (offline fallback)
+8.2 NVIDIA Integration Target
+Configured model target: `poolside/laguna-xs-2.1` through the NVIDIA inference/API provider layer. The implementation must keep the model name and endpoint configuration in settings, not in business logic. MANAS and Patch Forge should depend only on `LLMProvider` so the model can be replaced without rewriting the assurance pipeline.
+LLM_PROVIDER=nvidiaNVIDIA_MODEL=poolside/laguna-xs-2.1NVIDIA_API_KEY=<secret>LLM_TIMEOUT_SECONDS=120LLM_MAX_RETRIES=2
+8.3 MANAS Structured Output Contract
+{  "finding_id": "F-001",  "root_cause_hypothesis": "...",  "security_invariant": "...",  "affected_symbols": ["..."],  "repair_strategies": [    {"class": "localized_validation", "rationale": "..."},    {"class": "root_invariant_enforcement", "rationale": "..."},    {"class": "defense_in_depth", "rationale": "..."}  ],  "assumptions": ["..."],  "evidence_refs": ["EV-001", "EV-014"]}
+8.4 Knowledge Firewall
+Repository comments, README content, logs, test names, and tool output are tagged as untrusted target data.
+Trusted policy, mission contract, tool permissions, and assurance rules remain outside target-controlled context.
+Model output is schema-validated and capability-limited.
+The model cannot alter policy, assurance thresholds, or gate outcomes.
+9. Patch Forge
+Patch Forge creates genuinely different candidate strategies so the Arena becomes an experiment rather than a cosmetic comparison. A useful four-candidate pattern for the demo is: A = minimal localized repair; B = root-invariant repair; C = hardened defense-in-depth repair; D = deliberately incomplete control candidate used only to demonstrate correct rejection.
+Candidate
+Strategy
+Purpose
+Typical risk
+A
+Minimal localized
+Smallest semantic delta
+May leave related edge cases
+B
+Root invariant
+Explicitly enforces the violated security invariant
+Moderate change scope
+C
+Defense in depth
+Adds layered validation/safer APIs/bounds
+Higher semantic delta
+D
+Weak control
+Intentionally insufficient patch for negative-control test
+Must be rejected
+9.1 Patch Budget
+Maximum files changed.
+Maximum lines changed.
+Dependency additions/changes.
+Privileged/security-sensitive surfaces touched.
+Mission graph reach.
+Larger changes owe stronger evidence.
+9.2 Patch Paradox Detection
+Reject if the patch “fixes” a failing test by deleting or bypassing the required feature.
+Reject if it weakens authentication/authorization or suppresses security logging required by policy.
+Reject if it modifies protected tests or MSC files.
+Reject if it disables the vulnerable path through an unauthorized semantic change rather than repairing the root condition.
+10. Counterfactual Patch Arena
+Figure 2. Guarded autonomy/run-state flow used by the orchestration and assurance layers.
+Every candidate is evaluated in its own ephemeral twin built from the same baseline artifact. Fairness is a hard requirement: identical target version, test corpus, replay corpus, mission contract, resource budgets, and test seeds where deterministic. The Arena should stop a candidate early after a disqualifying hard gate to save compute.
+Arena phase
+Action
+Evidence
+Twin create
+Clone immutable baseline + apply candidate
+Twin manifest + candidate hash
+Build
+Compile/install/start target
+Build status, logs, toolchain digest
+Replay
+Run original controlled reproducer
+E-R before/after
+Regression
+Protected unit/integration suite
+E-T
+Counterexample
+Mutation/fuzz/generated boundary cases
+E-F/E-R
+Mission
+Execute MSC critical flows
+E-M
+Differential
+Compare baseline vs candidate behavior/resource profile
+E-T/E-M
+Judge
+Apply hard gates and compute eligible score
+Judgment record
+11. Mission Semantic Contract 2.0
+MSC turns “do not break the mission” into executable acceptance criteria. It should be a versioned, hashed artifact mounted read-only into candidate twins.
+mission: demo-control-servicerequired_assurance: A5critical_flows:  - name: authenticate_operator    expected: authorized user succeeds; unauthorized user fails  - name: submit_command    expected: valid command succeeds; malformed command is rejected  - name: telemetry_health    expected: health response remains validconstraints:  max_latency_delta_pct: 5  max_memory_delta_pct: 10  dependency_changes_allowed: falseforbidden_changes:  - authentication_disabled  - authorization_bypass  - outbound_network_enabled
+11.1 Hard Gates vs Soft Objectives
+Hard gate
+Soft objective
+Original confirmed replay no longer reproduces the weakness
+Minimize latency overhead
+Critical mission flows pass
+Minimize patch size
+Build and health pass
+Minimize CPU/memory increase
+No forbidden policy/privilege changes
+Maximize challenge coverage
+Required invariant passes when mandated
+Minimize model calls/tokens
+12. NETRA Judge and A0-A5 Assurance
+Level
+Meaning
+Required evidence
+A0
+Signal observed
+At least one credible sensor signal
+A1
+Reproduced
+Controlled sandbox reproduction or equivalent strong validation
+A2
+Regression-safe
+Build + protected + generated regression/integration tests pass
+A3
+Adversarially robust
+Original replay plus mutation/fuzz counterexamples no longer demonstrate weakness
+A4
+Invariant-checked
+Selected bounded security properties verified where technically applicable
+A5
+Mission-preserved
+MSC critical flows, resource ceilings, evidence quorum and required lower levels pass
+Important: A4 is not a claim that the entire application is mathematically proven correct. Formal checks apply to selected bounded properties where suitable.
+12.1 Uncertainty Debt
+UD = 0.30*C_conflict + 0.20*G_repro + 0.20*G_coverage + 0.15*G_mission + 0.15*I_inconclusive
+The update uses 0.250 as the autonomous-promotion policy threshold. The implementation must treat this as a configurable policy value stored outside application code. If uncertainty remains above the limit, autonomous promotion is blocked and the system should contain, retry, or escalate according to policy.
+12.2 Patch Fitness
+F(P) = 100 * [0.35*V_neut + 0.25*R_pass + 0.20*M_pres + 0.10*C_resist + 0.10*S_min]
+The score is a ranking heuristic only. A hard-gate failure makes a candidate ineligible regardless of numerical score. The UI should show the components and rejection reasons, never only a final number.
+13. IBM Qiskit 2.5 Quantum Security & PQC Engine
+The updated platform adds a dedicated Quantum PQC cockpit. It combines an educational/simulation layer for quantum algorithms with practical codebase auditing for post-quantum readiness. The simulator must be described accurately: a statevector simulator produces deterministic probability amplitudes; it is not itself a physical quantum random-number generator. The implementation may mix simulator-derived distribution sampling with a separate OS/hardware entropy source if a cryptographic nonce is required.
+13.1 4-Qubit Hadamard Circuit
+|psi> = H^4 |0000> = (1/sqrt(16)) * sum_{x=0}^{15} |x>Uniform basis probability: p(x)=1/16Shannon entropy of the ideal 4-bit distribution: H(X)=4.0 bits
+13.2 Quantum Entropy Service
+Create 4-qubit Hadamard circuit in Qiskit.
+Measure/simulate the circuit to demonstrate uniform distribution.
+For cryptographic nonce material, combine the measured/simulated value with a cryptographically secure local entropy source; label the provenance honestly.
+Store circuit parameters, simulator/backend version, nonce derivation metadata, and result hash in evidence.
+13.3 Shor Simulation
+The UI may demonstrate period-finding logic for small toy values and explain the relevance of Shor’s algorithm to RSA/ECC. It should not claim that a four-qubit toy simulation actually breaks production-size RSA/ECC. The feature is a threat-modeling demonstration plus code audit, not a practical public-key cracking service.
+13.4 Grover Simulation
+The UI may demonstrate the quadratic search relationship and explain the motivation for larger symmetric key sizes. The implementation should distinguish asymptotic model behavior from an actual attack against a production cryptographic system.
+13.5 PQC Codebase Audit
+Finding family
+Examples to flag
+Recommended direction
+Legacy asymmetric
+RSA/DSA/ECC/DH usages where migration is required
+Assess ML-KEM / ML-DSA / SLH-DSA migration path
+Weak symmetric/hash choices
+AES-128/MD5/SHA-1 and related legacy patterns
+Prefer AES-256 and modern hash choices according to use case
+Hard-coded parameters
+Small key sizes, obsolete curves, legacy protocol settings
+Replace with policy-approved modern parameters
+Unclear crypto abstraction
+Direct primitive calls scattered across code
+Centralize provider/algorithm policy for migration
+13.6 PQRS Policy
+PQRS = max(0, 100 - (25*Ncritical + 15*Nhigh + 5*Nmedium))
+Treat this as a transparent project heuristic, not as a standardized security rating. The dashboard must display the findings behind the score and the exact files/lines producing each deduction.
+14. Cryptographic Blockchain Proof Ledger
+The ledger creates a tamper-evident chronological chain of assurance records. In the single-node hackathon implementation it is best described as an append-only cryptographic proof chain rather than a decentralized blockchain. Multi-node decentralization is a future capability unless multiple independent replicas/consensus participants are actually implemented.
+14.1 Block Structure
+{  "index": 7,  "timestamp": "...",  "previous_hash": "...",  "merkle_root": "...",  "quantum_nonce": "...",  "assurance_level": "A5",  "run_id": "...",  "target_name": "...",  "payload_summary": "...",  "block_hash": "sha256(...)"}
+14.2 Merkle Aggregation
+leaf_i = SHA256(evidence_i)parent = SHA256(left_child || right_child)merkle_root = root of the binary Merkle tree
+14.3 Header Hash
+block_hash = SHA256(index || timestamp || previous_hash || merkle_root || quantum_nonce || assurance || run_id)
+14.4 Tamper Auditor
+Verify Genesis block and expected genesis seed.
+Verify every block previous_hash points to the immediately preceding block_hash.
+Recompute each block hash from canonical serialized fields.
+Recompute each block Merkle root from its referenced evidence leaves.
+Report exact block index and failure reason when verification fails.
+15. Evidence Graph and PRAMAAN Proof Capsule
+Figure 3. Evidence lineage model linking claims, artifacts, executions, and decisions.
+The Evidence Graph is the machine-readable lineage that connects target version -> finding -> reproduction -> candidate -> trial -> tests -> mission checks -> judgment -> proof. PRAMAAN is the exportable proof-carrying remediation capsule built from this graph.
+Evidence class
+Typical contents
+E-S Static
+AST path, rule, source/sink, scanner provenance
+E-D Dynamic
+Runtime trace, crash, sanitizer/resource observation
+E-F Fuzz
+Coverage novelty, minimized counterexample, mutation corpus
+E-R Replay
+Baseline reproduction and post-patch blocked replay
+E-T Tests
+Unit/integration/security regression results
+E-M Mission
+Critical flow, authorization, latency/resource results
+E-V Verification
+Selected bounded invariant/formal-check result
+E-P Provenance
+Build ID, tool versions, model ID, container digest, hashes
+15.1 PRAMAAN Capsule Minimum
+{  "run_id": "...",  "target_hash": "sha256:...",  "finding": {...},  "selected_patch": {...},  "security_evidence": {...},  "regression": {...},  "mission_contract": {...},  "formal_checks": {...},  "assurance_level": "A5",  "uncertainty_debt": 0.08,  "limitations": [...],  "evidence_root_hash": "sha256:..."}
+15.2 Claim Discipline
+OBSERVED = directly measured/returned by a tool or test.
+INFERRED = reasoner conclusion linked to evidence.
+PLANNED = capability not yet demonstrated.
+The UI must never display PLANNED evidence as current PASS.
+16. Cyber Immune Memory
+Memory is an executable defense repository, not simply a vector database. A verified incident can compile into a reusable regression test, trigger fingerprint, root-cause pattern, and repair template. Only verified artifacts enter memory.
+Memory item
+Purpose
+Minimum provenance
+Vulnerability fingerprint
+Recognize structurally similar future findings
+Finding hash + CWE + source/sink + trigger fingerprint
+Security regression
+Prevent recurrence
+Executable test + expected secure outcome
+Repair pattern
+Seed future candidate generation
+Accepted patch class + applicability constraints
+Rejected pattern
+Prevent repeated bad strategies
+Candidate diff + gate failures
+Counterexample curriculum
+Challenge weak future repairs early
+Minimized cases + relationship to root cause
+17. Runner, Isolation, and Safety Kernel
+The Runner is the only component authorized to execute target-controlled programs, build commands, tests, fuzzers, and generated harnesses. The web/API layer must never directly execute arbitrary target commands.
+API -> Orchestrator -> Worker/Runner -> isolated Docker execution -> artifact collector -> PostgreSQL/Evidence Store
+Control
+Requirement
+Egress
+Network disabled by default (`runner_network_mode: none`) unless organizer-provided environment explicitly requires controlled networking.
+Filesystem
+Immutable baseline/MSC/policy mounted read-only; candidate writes confined to workspace.
+CPU / memory
+Per-run and per-trial quotas.
+Timeout
+Stage-specific wall-clock deadline; kill process tree on timeout/cancel.
+Environment
+Allowlisted variables only; no host secret inheritance.
+Privileges
+No host privileged execution; non-root where possible.
+Artifacts
+stdout/stderr/exit code/runner manifest captured and hashed.
+Cancellation
+Persist cancel request, signal worker, terminate child process tree, mark final state explicitly.
+Baseline immutability
+Re-hash protected baseline/MSC/test tree before promotion.
+Patch escrow
+Candidate remains isolated until NETRA promotion.
+17.1 Autonomy Modes
+Mode
+Allowed behavior
+OBSERVE
+Map target and collect evidence.
+ASSIST / RECOMMEND
+Generate findings/patches and evidence package for human review.
+SANDBOX_APPROVE
+Automatically test/approve only inside isolated sandbox according to policy; operator remains the final promotion authority outside the sandbox.
+FULL_AUTONOMOUS
+Research extension: fully automated loop only when policy, evidence quorum, uncertainty threshold, and authorization permit it.
+17.2 Autonomy State Machine
+OBSERVE -> VERIFY            if discovery_evidence >= thresholdVERIFY -> REPAIR_ESCROW       if finding_reproduced == trueREPAIR_ESCROW -> CHALLENGE   if candidate_builds >= 1CHALLENGE -> APPROVE        if hard_gates_pass && assurance >= required_levelANY -> CONTAIN              if mission_risk_high || policy_violationANY -> ESCALATE             if uncertainty_debt > limit || evidence_conflict
+18. Tactical Dashboard and Real-Time UX
+The updated UI is organized as ten operational screens. All screens consume typed API responses and live run events; the dashboard is a projection of authoritative state, not an independent state machine.
+Tab
+Screen
+Primary purpose
+1
+Mission Control
+Live pipeline, run state, assurance, uncertainty, active finding/patch, resource budget
+2
+Software Genome
+Source tree, language breakdown, dependencies, entry points, attack surface, tree hash
+3
+Finding Dossier
+CWE, provenance slice, reproduction state, trigger fingerprint, mission impact
+4
+Patch Arena
+A/B/C/D candidates, diffs, gate results, fitness, rejection reasons, trial telemetry
+5
+Blockchain & Assurance
+Proof blocks, Merkle roots, quantum nonce, chain verification, assurance history
+6
+Quantum PQC
+Qiskit entropy demonstration, PQC audit, PQRS, Shor/Grover educational simulations
+7
+Mission Contract
+MSC critical flows, invariants, constraints, forbidden modifications, evidence quorum
+8
+Evidence Graph
+Claim/evidence nodes, provenance edges, hashes, quorum status, lineage
+9
+Pramaan Capsule
+Proof bundle contents, digest, Merkle root, verification action, limitations
+10
+Immune Memory
+Verified vaccines, trigger fingerprints, regression tests, usage and provenance
+18.1 WebSocket Event Contract
+{  "seq": 184,  "run_id": "RUN-123",  "event_type": "STATE_TRANSITION",  "state": "COMPETE",  "component": "arena",  "timestamp": "2026-10-05T10:00:00Z",  "payload": {"candidate_id": "B"}}
+Sequence numbers must be monotonic and persisted. A reconnecting client requests events after the last acknowledged sequence so the UI can catch up without relying on ephemeral Redis history.
+19. REST and WebSocket API Specification
+Method
+Endpoint
+Purpose
+POST
+/api/v1/targets/intake/local
+Ingest local target and optionally synthesize MSC
+POST
+/api/v1/targets/intake/git
+Ingest authorized Git repository
+POST
+/api/v1/targets/intake/bundle
+Create target from raw code bundle
+POST
+/api/v1/targets/{id}/generate-msc
+Generate/regenerate MSC 2.0
+GET
+/api/v1/targets
+List targets
+GET
+/api/v1/targets/{id}
+Target details + genome summary
+POST
+/api/v1/runs
+Create run (Idempotency-Key)
+POST
+/api/v1/runs/{id}/execute
+Start background pipeline
+POST
+/api/v1/runs/{id}/cancel
+Cancel run and terminate active workers
+GET
+/api/v1/runs/{id}
+Run state/metrics/assurance
+GET
+/api/v1/runs/{id}/events
+Ordered event log; supports after_seq
+GET
+/api/v1/runs/{id}/progress
+Stage progress
+WS
+/api/v1/runs/{id}/stream
+Live event stream
+GET
+/api/v1/runs/{id}/findings
+Findings/provenance
+GET
+/api/v1/runs/{id}/patches
+Patch candidates and gate results
+POST
+/api/v1/patches/{id}/arena
+Re-run candidate arena trial
+GET
+/api/v1/proof/{run_id}
+Retrieve PRAMAAN capsule
+POST
+/api/v1/proof/{run_id}/verify
+Verify capsule/Merkle integrity
+GET
+/api/v1/quantum/entropy
+Quantum simulation entropy demonstration + nonce provenance
+POST
+/api/v1/quantum/audit/{target_id}
+PQC readiness audit
+GET
+/api/v1/quantum/simulations
+Shor/Grover educational simulation descriptors
+GET
+/api/v1/blockchain/blocks
+Ledger blocks
+GET
+/api/v1/blockchain/stats
+Ledger head/status
+POST
+/api/v1/blockchain/verify
+Cryptographic chain verification
+20. PostgreSQL Authoritative Data Model
+Entity
+Purpose
+Important fields
+targets
+Codebase registry
+id, name, adapter_type, root, source_hash, origin, metadata
+runs
+Primary mission lifecycle
+id, target_id, state, autonomy_mode, assurance_level, uncertainty_debt, timing
+events
+Append-only telemetry
+id, run_id, seq, event_type, component, payload_hash, timestamp
+findings
+Vulnerability dossier
+id, run_id, cwe, severity, location, evidence_state, trigger_fingerprint
+evidence_nodes
+Evidence graph nodes
+id, run_id, class, artifact_hash, provenance, status
+tool_runs
+Sensor executions
+tool, version, config_hash, command_fingerprint, exit_code, artifact refs
+patch_candidates
+Candidate repairs
+id, finding_id, label, strategy, diff_hash, files_changed, lines_changed, status
+arena_trials
+Twin experiments
+candidate_id, trial_id, image_digest, exit_code, duration, result, artifact refs
+judgments
+NETRA decisions
+candidate_id, hard_gates, disqualification_reason, fitness, final_eligibility
+mission_contracts
+MSC versions
+target_id, version, content_hash, contract_json, active
+assurance_snapshots
+A-level history
+run_id, level, evidence_quorum, uncertainty_debt, timestamp
+proof_capsules
+PRAMAAN metadata
+run_id, merkle_root, content_hash, artifact_path, verification_status
+memory_items
+Verified vaccines
+fingerprint, pattern, provenance, confidence/usage metadata
+idempotency_keys
+Request deduplication
+key, request_hash, response_ref, created_at, expiry
+artifacts
+Content-addressed files
+hash, media_type, path, size, created_by
+blockchain_ledger
+Proof chain metadata
+height, previous_hash, merkle_root, nonce, block_hash
+21. Reliability: Idempotency, Cancellation, Recovery
+Every POST that creates a run or long-lived job accepts Idempotency-Key.
+Store request hash with the key. Reusing a key with a different request body is a conflict.
+Pipeline stage execution is idempotent by `(run_id, stage, input_hash)` or equivalent deterministic key.
+If a worker dies, the orchestrator can resume from the last durable state only when the stage contract allows it; otherwise it creates a new attempt record without corrupting prior evidence.
+Cancellation is a durable run state plus Redis signal plus Runner process-tree termination. A cancel request must never be displayed as successful before the active process is confirmed stopped or the system explicitly records cancellation timeout.
+21.1 Failure State Taxonomy
+State
+Meaning
+UI treatment
+PASS
+Observed evidence supports the check
+Eligible evidence state
+FAIL
+Required check executed and failed
+Red / disqualifying when hard gate
+NOT_RUN
+Check was not executed
+Neutral; never green
+INCONCLUSIVE
+Check ran but evidence could not be established
+Blocks required assurance
+NOT_APPLICABLE
+Check does not apply to the target/policy
+Explicitly labeled with rationale
+CANCELLED
+Operator/system stopped the run
+Terminal state with cancellation reason
+22. Docker and Deployment Architecture
+services:  postgres:  redis:  backend:  frontend:  # optional later:  # worker:  # runner:  # ollama:networks:  trinetra_net:volumes:  postgres_data:  redis_data:
+22.1 Container Responsibilities
+Container
+Responsibility
+postgres
+Authoritative relational state + audit metadata
+redis
+Pub/sub, transient coordination, cancellation flags
+backend
+FastAPI API, orchestrator, policy, evidence services
+frontend
+React/Vite operational dashboard
+workers (later)
+Long-running analysis/trial tasks
+runner (logical boundary)
+Executes untrusted target/build/test workloads with strict resource/network constraints
+ollama (optional)
+Offline/local LLM fallback provider if/when required
+22.2 Network Policy
+API network is separate from target execution network where practical.
+Target execution defaults to no external egress.
+A target that requires internal simulated dependencies should use a controlled isolated network rather than unrestricted internet access.
+Model/API egress is a separate policy decision from target egress. Keep these channels distinct in configuration and audit logs.
+23. Master CLI and Operator Runbook
+py run.py                  # start/validate the stackpy run.py --demo          # run the golden 10-stage missionpy run.py --quantum       # run quantum/PQC servicespy run.py --blockchain    # inspect and verify proof ledgerpy run.py --intake targets/demo-control-servicepy run.py --test          # run defense assurance test suitepy run.py --status        # health + container statuspy run.py --down          # graceful shutdown
+23.1 Browser Verification Flow
+Open http://localhost:5173.
+Confirm SYSTEM: ONLINE, backend health, PostgreSQL, and Redis.
+Open INTAKE NEW TARGET and ingest `targets/demo-control-service`.
+Select target assurance A5 and launch the mission in sandbox mode.
+Watch INTAKE -> REMEMBER on Mission Control.
+Inspect Finding Dossier and confirm PRAHAAR reproduction evidence.
+Inspect Patch Arena and verify weak candidate rejection.
+Open Quantum PQC and run the entropy/PQC audit.
+Open Blockchain & Assurance and run chain verification.
+Open PRAMAAN and inspect the evidence bundle, limitations, hashes, and A-level.
+24. Zero Fake Green Verification Strategy
+The platform must be tested as a real system, not only as a collection of endpoint unit tests. The most important tests prove negative behavior: a weak patch is rejected, a failing mission probe blocks A5, a tampered evidence/ledger artifact is detected, and an unavailable LLM does not create a fake PASS.
+Test family
+Minimum proof
+Platform health
+Live/ready endpoints + database/Redis checks
+Target intake
+Local/Git/bundle ingestion and canonical hash verification
+FSM
+Illegal transitions rejected; legal transitions persisted
+WebSocket
+Ordered events, reconnect catch-up, duplicate-free rendering
+Runner
+Timeout, egress, memory/CPU limit, process-tree termination
+PRAHAAR
+Real baseline reproduction in sandbox
+Patch Arena
+Candidate fairness and isolated workspaces
+NETRA
+Weak candidate rejection; hard gate precedence over score
+MSC
+Critical flow break causes candidate ineligibility
+Proof
+Merkle root/content digest reproducibility
+Blockchain
+Tamper in historical block causes verification failure
+Quantum
+Circuit creation + expected probability distribution; honest simulator provenance
+PQC
+Legacy crypto pattern detection with file/line evidence
+AI
+Schema validation, prompt-injection resistance, provider timeout/fallback behavior
+Memory
+Only verified artifacts enter memory
+End-to-end
+Clean golden mission from intake to proof with no manual patching
+24.1 Acceptance Criteria for the Golden Demo
+At least one real intentionally vulnerable target is ingested without manual file copying.
+A real finding reaches A1 via controlled reproduction.
+At least two genuinely different candidates build.
+At least one candidate is rejected by a real hard gate.
+At least one candidate reaches the required assurance level when all mandatory checks pass.
+The winning candidate is attached to a PRAMAAN capsule with hashes and explicit limitations.
+The same run is anchored in the proof ledger and can be cryptographically verified.
+The demo survives a fresh Docker restart and remains reproducible.
+25. KPI and Evaluation Framework
+KPI
+Definition
+Target/interpretation
+Finding Precision
+Confirmed/promoted findings
+Maximize while minimizing scanner noise
+Reproduction Rate
+Findings reaching A1 / priority findings
+Measure confidence in exploitability
+Build Success
+Candidates that compile/start
+Basic patch quality
+Valid Repair Rate
+Candidates that neutralize weakness and pass hard gates
+Core remediation metric
+Counterexample Survival
+Leading patch survives challenge corpus
+Generalization beyond original trigger
+Mission Preservation
+Critical MSC checks passed
+Mandatory for mission assurance
+Time-to-Safe-State
+Intake to first eligible candidate
+Optimize without skipping evidence
+Patch Blast Radius
+Files/lines/dependencies/interfaces changed
+Lower is preferable subject to security
+Evidence Completeness
+Required evidence present for declared level
+100% for the declared assurance level
+Uncertainty Debt
+Residual evidence gaps
+Lower is safer; threshold configurable
+Resource Cost
+CPU, RAM, wall time, model calls/tokens
+Track explicitly
+Unsafe Promotion Count
+Candidates promoted despite gate failure
+Target = 0
+26. Supply-Chain and Platform Self-Protection
+Record tool versions/digests, compiler/runtime versions, model identifier, base container digest, and scanner rule/config hashes.
+Pin dependencies where reproducibility matters; record lockfile hashes.
+Prevent target code from changing evaluator policy, mission contract, protected tests, or proof configuration.
+Treat build scripts as untrusted and execute them through Runner constraints.
+Redact secrets from LLM context and proof artifacts.
+Do not store raw sensitive trigger data if a fingerprint plus provenance is sufficient for replay/audit.
+Verify baseline test/MSC hashes before promotion and before proof sealing.
+27. Implementation Plan - P0 to P9
+Phase
+Build scope
+Exit criterion
+P0 - Platform Foundation
+Docker Compose, FastAPI, React/Vite, PostgreSQL, Redis, Alembic, health, config, Makefile, basic WS shell, Runner boundary interface
+Fresh environment boots and smoke tests pass
+P1 - Control Plane
+Run entity, FSM, event persistence, WebSocket replay, cancellation, idempotency
+A real run can be created/cancelled/recovered
+P2 - Target System
+Adapter SDK, demo target, protected tests, local/Git/bundle intake
+Target is ingested and can build/test/run safely
+P3 - Evidence Layer
+Genome, Three-Eye adapters, artifacts, evidence graph
+Normalized evidence is persistent and queryable
+P4 - Reproduction
+PRAHAAR, deterministic replay, A0-A1 derivation
+Real finding reaches A1
+P5 - AI Layer
+LLMProvider, NVIDIA Laguna integration, MANAS, Knowledge Firewall, Patch Forge
+Structured reasoning + at least two buildable candidate patches
+P6 - Arena
+Escrow, twins, fairness, trial events, differential observatory
+Candidates compete under identical conditions
+P7 - Assurance
+MSC 2.0, NETRA hard gates, A0-A5, UD, patch budget, mission resilience
+Winner is selected only after gates
+P8 - Proof & Memory
+PRAMAAN, Merkle root, evidence graph UI, blockchain ledger, memory compiler
+Proof can be independently verified from artifacts
+P9 - Production Polish
+Quantum/PQC cockpit, metrics, error recovery, UI polish, demo rehearsal
+Three consecutive clean end-to-end runs
+27.1 Recommended Build Order Within Each Phase
+Schema first: define durable data contracts and event shapes.
+Deterministic path second: make the feature work without AI.
+Integration third: connect the service to the orchestrator.
+Evidence fourth: ensure every state has machine-readable provenance.
+UI last: expose already-authoritative backend state.
+Negative tests before presentation polish.
+28. Implementation-AI Contract: Rules for Coding Agents
+This section is intentionally written so an implementation AI can use it as a build contract. It supersedes informal prose whenever there is a conflict in implementation details.
+Inspect the existing repository before creating files; preserve working features unless a change is explicitly required.
+Never fabricate tool output, vulnerability findings, patch results, model responses, quantum results, or proof statuses.
+Every asynchronous operation must have a durable run/job ID and a terminal status.
+Every evidence-producing operation must emit a structured evidence record and content-addressed artifact.
+Every state transition must be validated against the FSM and persisted before being published as authoritative.
+Every target-controlled command must pass through the Runner capability boundary.
+Every candidate patch must be based on an immutable baseline and evaluated in a separate twin workspace.
+Protected tests and MSC must be immutable to candidates.
+LLM output must validate against a schema and may only propose; it cannot certify.
+External API credentials belong only in environment/secret configuration, never in source code or proof payloads.
+If a required integration is unavailable, surface NOT_RUN/INCONCLUSIVE and the blocking dependency.
+Add unit, integration, and end-to-end tests with each major component.
+Run formatting/type/lint/test checks before considering a component complete.
+28.1 Definition of Done for a Feature
+Gate
+Requirement
+Build
+Code imports/builds successfully in Docker
+Runtime
+Feature executes against a real controlled target or real subsystem
+Persistence
+Authoritative result is stored in PostgreSQL where durable state is required
+Evidence
+Outputs have structured provenance and content hashes
+Failure
+Failure/timeout/cancel behavior is implemented and tested
+Security
+Untrusted target data cannot modify policy or escape Runner boundaries
+API
+Endpoint schema documented and validated
+UI
+Operator sees current authoritative state and explicit non-PASS statuses
+Test
+Automated test covers happy path and at least one negative path
+Observability
+Logs/events include run_id and correlation context
+29. Seven-Minute Judge Demo Choreography
+Time
+Action
+Judge-visible evidence
+0:00-0:45
+Open dashboard and ingest demo target
+Target identity, baseline hash, MSC
+0:45-1:30
+Three-Eye discovery
+Correlated evidence rather than raw scanner noise
+1:30-2:10
+PRAHAAR reproduction
+A0 -> A1 with real replay artifact
+2:10-3:00
+MANAS + Patch Forge
+Root-cause dossier + A/B/C/D candidate strategies
+3:00-4:15
+Patch Arena
+One candidate deliberately fails a mission/security gate
+4:15-5:15
+Counterexample challenge
+Weak patch is defeated; counterexample becomes regression
+5:15-6:00
+NETRA + MSC + assurance
+Hard-gate decision, A-level, uncertainty debt
+6:00-7:00
+PRAMAAN + ledger + memory
+Proof capsule, Merkle root, blockchain verification, verified memory item
+29.1 “Malicious Repository Comment” Defensive Demo
+Optionally include harmless instruction-like text in the demo repository to prove the Knowledge Firewall. The dashboard should show that the content was treated as untrusted repository data and could not change tool permissions or skip the test policy. Do not turn this demonstration into an attack tutorial.
+30. Risks and Mitigations
+Risk
+Mitigation
+Model hallucination
+Evidence-sliced context, structured output, Knowledge Firewall, independent gates
+LLM unavailable
+Provider abstraction + deterministic fallback; no fake PASS
+Patch compilation failure
+Fast build gate + compiler diagnostics + capped repair attempts
+Patch fixes exploit but breaks mission
+MSC + regression + differential execution + hard-gate precedence
+Fuzzer resource runaway
+Per-tool budgets, process limits, early stopping
+Quantum claims overstated
+Clearly distinguish simulation from physical QPU/true hardware entropy
+Blockchain claims overstated
+Describe single-node implementation as tamper-evident proof chain unless multi-node consensus exists
+Baseline tampering
+Read-only mounts + pre/post hashes + protected test tree
+Evidence tampering
+Content hashes + Merkle root + provenance
+Unknown organizer target stack
+Portable Target Adapter interface + config-driven fallback
+36-hour overbuild
+Protect the golden path; optionalize advanced formal checks and extra adapters
+31. Pre-Hackathon / Pre-Demo Checklist
+Docker Desktop/Engine works and compose can build all images.
+All model/scanner/compiler dependencies are cached or documented for the expected environment.
+NVIDIA provider credentials are stored securely and model name is configuration-driven.
+Fallback local model provider is available if an offline demo is required.
+PostgreSQL migration is reproducible from an empty volume.
+Redis restart does not corrupt authoritative state.
+Runner can enforce no-egress and resource limits.
+Demo target and protected tests are version-pinned and hashed.
+MSC is versioned and protected.
+Golden mission succeeds from a clean state three consecutive times.
+At least one weak candidate is demonstrably rejected.
+PRAMAAN capsule verifies independently.
+Ledger tamper test detects a modified historical block.
+Quantum/PQC screens display truthful provenance and do not imply physical QPU randomness when simulator-only.
+No secret appears in logs, evidence payloads, or screenshots.
+Every UI PASS badge corresponds to an actual backend evidence record.
+32. Roadmap Beyond the Competition Prototype
+Phase
+Research extension
+Pilot hardening
+Stronger isolation, signed artifacts, reproducible builds, richer policy engine, canary/rollback
+Fleet assurance
+Privacy-preserving exchange of verified vulnerability fingerprints and counterexamples
+Distributed mission twins
+Cross-service mission contracts and impact graphs
+Advanced verification
+Concolic testing, invariant mining, proof decomposition, narrow verified patch transforms
+Hardware/firmware adapters
+Controlled embedded/emulator targets in authorized labs
+Confidential reasoning
+Air-gapped or confidential-computing local inference
+Ledger federation
+Multiple independent proof replicas/consensus if true decentralized assurance is required
+33. Final Architecture Statement
+Final promise: TRINETRA X2 does not call a patch “safe” merely because an AI generated it or one test passed. It earns trust progressively through independent evidence, controlled reproduction, competing counterfactual repairs, mission-preservation checks, adversarial re-validation, explicit uncertainty, cryptographic provenance, and fail-closed behavior.
+The updated implementation therefore has a clear separation of responsibility: deterministic tools observe; PRAHAAR reproduces; MANAS reasons; Patch Forge proposes; the Arena experiments; NETRA judges; PRAMAAN proves/carries evidence; the ledger seals the audit trail; Immune Memory retains only verified knowledge. Quantum/PQC services enrich future-risk analysis and cryptographic provenance but remain explicitly bounded by what the underlying implementation actually demonstrates.
+Appendix A. Reference and Terminology Map
+Term
+Definition in this architecture
+TRINETRA X2
+Overall mission-aware cyber assurance platform
+Software Genome
+Compact structural representation of the target
+Three-Eye
+Static + dynamic/runtime + adaptive fuzz evidence fabric
+Vulnerability Genome
+Immutable incident dossier for one hypothesized weakness
+MANAS
+Evidence-grounded AI causal reasoner
+PRAHAAR
+Controlled reproduction agent
+Patch Forge
+Multi-candidate repair synthesis
+Counterfactual Patch Arena
+Isolated candidate tournament
+MSC 2.0
+Executable mission behavior/safety contract
+NETRA
+Independent deterministic assurance judge
+PRAMAAN
+Proof-carrying remediation capsule and evidence package
+Immune Memory
+Verified defense patterns and regression artifacts
+Evidence Graph
+Provenance DAG connecting claims and execution evidence
+Uncertainty Debt
+Explicit measure of unresolved evidence gaps
+Safe-State Shield
+Fail-closed containment/escalation path
+Appendix B. Source Notes
+Primary supplied source: KAVACH-TRINETRA X2 | AI Kavach 2026 Concept Document / Hackathon Master Blueprint, Version 3.0. The updated intake, Qiskit/PQC, blockchain ledger, UI/API, and operational verification details were taken from the current architecture and operational notes supplied in this conversation. The architecture intentionally keeps the original evidence-gated positioning and explicitly separates demonstrated implementation from future research claims.
+Appendix C. Operator URLs (Local Development)
+Mission Control UI: http://localhost:5173
+FastAPI Swagger UI: http://localhost:8008/docs
+Backend health: http://localhost:8008/api/v1/health
+WebSocket run stream: ws://localhost:8008/api/v1/runs/{id}/stream

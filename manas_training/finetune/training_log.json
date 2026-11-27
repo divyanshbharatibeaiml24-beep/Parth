@@ -1,0 +1,64 @@
+{
+  "model_family": "Meta-Llama",
+  "base_model": "meta-llama/Llama-3.2-1B-Instruct",
+  "device": "cpu",
+  "lora_r": 8,
+  "lora_alpha": 16,
+  "training_steps": 9,
+  "history": [
+    {
+      "epoch": 1,
+      "global_step": 1,
+      "loss": 32.8692,
+      "timestamp": "2026-10-05T19:51:11Z"
+    },
+    {
+      "epoch": 1,
+      "global_step": 2,
+      "loss": 32.7175,
+      "timestamp": "2026-10-05T19:51:15Z"
+    },
+    {
+      "epoch": 1,
+      "global_step": 3,
+      "loss": 24.4586,
+      "timestamp": "2026-10-05T19:51:18Z"
+    },
+    {
+      "epoch": 2,
+      "global_step": 4,
+      "loss": 32.5217,
+      "timestamp": "2026-10-05T19:51:22Z"
+    },
+    {
+      "epoch": 2,
+      "global_step": 5,
+      "loss": 32.4404,
+      "timestamp": "2026-10-05T19:51:26Z"
+    },
+    {
+      "epoch": 2,
+      "global_step": 6,
+      "loss": 24.1937,
+      "timestamp": "2026-10-05T19:51:29Z"
+    },
+    {
+      "epoch": 3,
+      "global_step": 7,
+      "loss": 32.0703,
+      "timestamp": "2026-10-05T19:51:33Z"
+    },
+    {
+      "epoch": 3,
+      "global_step": 8,
+      "loss": 31.8814,
+      "timestamp": "2026-10-05T19:51:38Z"
+    },
+    {
+      "epoch": 3,
+      "global_step": 9,
+      "loss": 23.821,
+      "timestamp": "2026-10-05T19:51:44Z"
+    }
+  ]
+}
